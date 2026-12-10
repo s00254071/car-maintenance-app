@@ -7,6 +7,7 @@ import { switchMap } from 'rxjs';
 import { Maintenance } from '../../models/maintenance';
 import { MaintenanceService } from '../../services/maintenance.service';
 import { LoadState, withLoadState } from '../../../../shared/load-state';
+import { AuthCustomService } from '../../../../core/auth/auth-custom.service';
 
 @Component({
   selector: 'app-maintenance-details',
@@ -17,6 +18,9 @@ import { LoadState, withLoadState } from '../../../../shared/load-state';
 export class MaintenanceDetails {
   private maintenanceService = inject(MaintenanceService);
   private readonly router = inject(Router);
+  private authService = inject(AuthCustomService);
+
+  isAuthenticated = this.authService.isAuthenticated;
 
   readonly id = input.required<string>();
 

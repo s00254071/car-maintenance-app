@@ -7,6 +7,7 @@ import { MaintenanceDetails } from './features/maintenance/pages/maintenance-det
 import { MaintenanceForm } from './features/maintenance/pages/maintenance-form/maintenance-form';
 import { Register } from './features/auth/pages/register/register';
 import { Login } from './features/auth/pages/login/login';
+import { authGuard } from './core/auth/auth-guard';
 
 export const routes: Routes = [
   {
@@ -20,11 +21,13 @@ export const routes: Routes = [
   },
   {
     path: 'cars/new',
-    component: CarForm
+    component: CarForm,
+    canActivate: [authGuard]
   },
   {
     path: 'cars/:id/edit',
-    component: CarForm
+    component: CarForm,
+    canActivate: [authGuard]
   },
   {
     path: 'cars/:id',
@@ -36,11 +39,13 @@ export const routes: Routes = [
   },
   {
     path: 'maintenance/new',
-    component: MaintenanceForm
+    component: MaintenanceForm,
+    canActivate: [authGuard]
   },
   {
     path: 'maintenance/:id/edit',
-    component: MaintenanceForm
+    component: MaintenanceForm,
+    canActivate: [authGuard]
   },
   {
     path: 'maintenance/:id',
