@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 import { Car, CreateCarDto, UpdateCarDto } from '../models/car';
 
 @Injectable({
@@ -8,8 +9,7 @@ import { Car, CreateCarDto, UpdateCarDto } from '../models/car';
 })
 export class CarService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/api/v1/cars';
-
+  private apiUrl = `${environment.apiUri}/cars`;
   getCars(): Observable<Car[]> {
     return this.http.get<Car[]>(this.apiUrl);
   }

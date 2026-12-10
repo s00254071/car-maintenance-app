@@ -1,6 +1,7 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
+import { AuthCustomService } from './core/auth/auth-custom.service';
 
 @Component({
   selector: 'app-root',
@@ -8,4 +9,6 @@ import { MatButtonModule } from '@angular/material/button';
   templateUrl: './app.html',
   styleUrl: './app.scss'
 })
-export class App {}
+export class App {
+  protected auth = inject(AuthCustomService);
+}

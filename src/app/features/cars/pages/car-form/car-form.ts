@@ -31,13 +31,13 @@ export class CarForm implements OnInit {
   private router = inject(Router);
   private snackBar = inject(MatSnackBar);
 
-  readonly id = input<string>();  // note this is optional by default
+  readonly id = input<string>();  // default
 
   saving = signal(false);
   saveError = signal<string | null>(null);
 
   readonly currentYear = new Date().getFullYear();
-
+ // validation
   carForm = this.formBuilder.nonNullable.group({
     make: ['', [Validators.required, Validators.minLength(2), Validators.maxLength(30), notBlank]],
     model: ['', [Validators.required, Validators.maxLength(30), notBlank]],
@@ -46,7 +46,7 @@ export class CarForm implements OnInit {
 
   ngOnInit(): void {
     const id = this.id();
-    if (!id) return; // adding a new car, nothing to load
+    if (!id) return; // adding car
 
     this.carService.getCarById(id).subscribe({
       next: (car) =>
@@ -55,7 +55,7 @@ export class CarForm implements OnInit {
     });
   }
 
-  onSubmit(): void {
+  onSubmit(): void { // submit button
     if (this.carForm.invalid) return;
 
     const { make, model, year } = this.carForm.getRawValue();

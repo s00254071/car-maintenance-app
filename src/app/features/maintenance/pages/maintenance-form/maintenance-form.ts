@@ -42,7 +42,7 @@ export class MaintenanceForm implements OnInit {
 
   saving = signal(false);
   saveError = signal<string | null>(null);
-
+   // validator
   maintenanceForm = this.formBuilder.nonNullable.group({
     carId: ['', Validators.required],
     type: ['', Validators.required],
@@ -65,7 +65,7 @@ export class MaintenanceForm implements OnInit {
       error: (err: Error) => this.saveError.set(err.message),
     });
   }
-
+ // button
   onSubmit(): void {
     if (this.maintenanceForm.invalid) return;
 

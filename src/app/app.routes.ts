@@ -5,6 +5,8 @@ import { CarForm } from './features/cars/pages/car-form/car-form';
 import { MaintenanceList } from './features/maintenance/pages/maintenance-list/maintenance-list';
 import { MaintenanceDetails } from './features/maintenance/pages/maintenance-details/maintenance-details';
 import { MaintenanceForm } from './features/maintenance/pages/maintenance-form/maintenance-form';
+import { Register } from './features/auth/pages/register/register';
+import { Login } from './features/auth/pages/login/login';
 
 export const routes: Routes = [
   {
@@ -43,5 +45,13 @@ export const routes: Routes = [
   {
     path: 'maintenance/:id',
     component: MaintenanceDetails
+  },
+  {
+    path: 'register',
+    component: Register
+  },
+  {
+    path: 'login',
+    component: Login
   },
 ];

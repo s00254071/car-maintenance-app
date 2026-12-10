@@ -47,3 +47,8 @@ body {
   border-radius: 8px;
   padding: 1rem;
 }
+.error-snackbar {
+  --mat-snack-bar-container-color: #b3261e;
+  --mat-snack-bar-supporting-text-color: white;
+  --mat-snack-bar-button-color: white;
+}

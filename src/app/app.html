@@ -5,6 +5,14 @@
   <a matButton routerLink="/cars/new">Add car</a>
   <a matButton routerLink="/maintenance">Maintenance</a>
   <a matButton routerLink="/maintenance/new">Add maintenance</a>
+
+  @if (auth.isAuthenticated()) {
+  <span>{{ auth.currentUser()?.email }}</span>
+  <button matButton (click)="auth.logout()">Logout</button>
+  } @else {
+  <a matButton routerLink="/login">Login</a>
+  <a matButton routerLink="/register">Register</a>
+  }
 </nav>
 
 <router-outlet />

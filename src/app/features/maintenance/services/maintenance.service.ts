@@ -1,6 +1,7 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { environment } from '../../../../environments/environment';
 import { Maintenance, CreateMaintenanceDto, UpdateMaintenanceDto } from '../models/maintenance';
 
 @Injectable({
@@ -8,8 +9,8 @@ import { Maintenance, CreateMaintenanceDto, UpdateMaintenanceDto } from '../mode
 })
 export class MaintenanceService {
   private http = inject(HttpClient);
-  private apiUrl = 'http://localhost:3000/api/v1/maintenance';
-
+  private apiUrl = `${environment.apiUri}/maintenance`;
+  
   getMaintenance(): Observable<Maintenance[]> {
     return this.http.get<Maintenance[]>(this.apiUrl);
   }
