@@ -19,6 +19,8 @@
   <button matButton="outlined" (click)="deleteCar(s.data)" [disabled]="deleting()">
     Delete
   </button>
+
+  <a matButton routerLink="/maintenance/new" [queryParams]="{ carId: s.data._id }">Add maintenance</a>
   }
 
   @if (deleteError(); as message) {

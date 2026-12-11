@@ -38,6 +38,10 @@
     <input matInput type="date" formControlName="date" />
     @if (maintenanceForm.controls.date.hasError('required')) {
     <mat-error>Date is required</mat-error>
+    } @else if (maintenanceForm.controls.date.hasError('past')) {
+    <mat-error>Date cannot be in the past</mat-error>
+    } @else if (maintenanceForm.controls.date.hasError('tooFar')) {
+    <mat-error>Date must be within the next year</mat-error>
     }
   </mat-form-field>
 

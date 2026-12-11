@@ -12,6 +12,7 @@ import { CreateMaintenanceDto } from '../../models/maintenance';
 import { MaintenanceService } from '../../services/maintenance.service';
 import { CarService } from '../../../cars/services/car.service';
 import { withLoadState } from '../../../../shared/load-state';
+import { dateInRange } from '../../../../shared/validators/date-range.validator';
 
 @Component({
   selector: 'app-maintenance-form',
@@ -35,6 +36,7 @@ export class MaintenanceForm implements OnInit {
   private snackBar = inject(MatSnackBar);
 
   readonly id = input<string>();
+  readonly carId = input<string>();
 
   readonly types = ['oil change', 'tyres', 'nct', 'brakes', 'repair'];
 
@@ -51,8 +53,14 @@ export class MaintenanceForm implements OnInit {
   });
 
   ngOnInit(): void {
+    const carId = this.carId();
+    if (carId) this.maintenanceForm.patchValue({ carId });
+
     const id = this.id();
-    if (!id) return; // adding a new record, nothing to load
+    if (!id) {
+      this.maintenanceForm.controls.date.addValidators(dateInRange);
+      return;
+    }
 
     this.maintenanceService.getMaintenanceById(id).subscribe({
       next: (record) =>
