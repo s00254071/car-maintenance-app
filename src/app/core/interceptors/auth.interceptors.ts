@@ -1,28 +1,37 @@
-import { HttpInterceptorFn } from '@angular/common/http';
-import { catchError, throwError } from 'rxjs';
+import { HttpInterceptorFn, HttpRequest } from '@angular/common/http';
+import { catchError, switchMap, throwError } from 'rxjs';
 import { inject } from '@angular/core';
-import { Router } from '@angular/router';
 import { AuthCustomService } from '../auth/auth-custom.service';
 import { environment } from '../../../environments/environment';
 
+function withToken(req: HttpRequest<unknown>, token: string | null): HttpRequest<unknown> {
+  return token ? req.clone({ setHeaders: { Authorization: `Bearer ${token}` } }) : req;
+}
+
+function isAuthPath(url: string): boolean {
+  const authPaths = ['/auth/login', '/auth/register', '/auth/refresh', '/auth/logout'];
+  return authPaths.some(path => url.startsWith(`${environment.apiUri}${path}`));
+}
+
 export const AuthInterceptor: HttpInterceptorFn = (req, next) => {
-  const router = inject(Router);
   const authService = inject(AuthCustomService);
 
-  const apiUri = environment.apiUri;
-  const jwt = authService.token;
+  if (!req.url.startsWith(environment.apiUri)) {
+    return next(req);
+  }
 
-  const authRequest = req.url.startsWith(apiUri) && jwt
-    ? req.clone({ setHeaders: { Authorization: `Bearer ${jwt}` } })
-    : req;
-
-  return next(authRequest).pipe(
+  return next(withToken(req, authService.token)).pipe(
     catchError((err) => {
       console.log('Request failed ' + err.status);
 
-      if (err.status === 401) {
-        authService.logout();
-        router.navigate(['/login']);
+      if (err.status === 401 && !isAuthPath(req.url)) {
+        return authService.refresh().pipe(
+          catchError(() => {
+            authService.logout();
+            return throwError(() => err);
+          }),
+          switchMap(newToken => next(withToken(req, newToken)))
+        );
       }
 
       return throwError(() => err);

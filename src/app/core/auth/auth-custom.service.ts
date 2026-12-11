@@ -1,13 +1,20 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Observable, map, tap } from 'rxjs';
+import { Observable, finalize, map, shareReplay, tap } from 'rxjs';
 import { LoginUserDto, RegisterUserDto, User } from '../models/user';
 import { environment } from '../../../environments/environment';
 
 interface AuthResponse {
   token: string;
-  user: User;
+}
+
+interface TokenPayload {
+  sub: string;
+  email: string;
+  name: string;
+  iat: number;
+  exp: number;
 }
 
 @Injectable({
@@ -24,7 +31,8 @@ export class AuthCustomService {
   readonly currentUser = this._currentUser.asReadonly();
   readonly isAuthenticated = computed(() => this._token() !== null);
 
-  private expiryTimer?: ReturnType<typeof setTimeout>;
+  private refreshTimer?: ReturnType<typeof setTimeout>;
+  private refreshInProgress$?: Observable<string>;
 
   get token(): string | null {
     return this._token();
@@ -34,31 +42,67 @@ export class AuthCustomService {
     return this.http.post<User>(`${this.apiUrl}/register`, user);
   }
 
-  login(userCredentials: LoginUserDto): Observable<User> {
+  login(userCredentials: LoginUserDto): Observable<void> {
     return this.http
-      .post<AuthResponse>(`${this.apiUrl}/login`, userCredentials)
+      .post<AuthResponse>(`${this.apiUrl}/login`, userCredentials, { withCredentials: true })
       .pipe(
-        tap(res => {
-          this._token.set(res.token);
-          this._currentUser.set(res.user);
-          this.startExpiryTimer(res.token);
-        }),
-        map(res => res.user)
+        tap(res => this.setSession(res)),
+        map(() => undefined)
       );
   }
 
   logout(): void {
-    clearTimeout(this.expiryTimer);
-    this._token.set(null);
-    this._currentUser.set(null);
+    this.http
+      .post(`${this.apiUrl}/logout`, {}, { withCredentials: true })
+      .subscribe({ error: () => { } });
+
+    this.clearSession();
     this.router.navigate(['/login']);
   }
 
-  private startExpiryTimer(token: string): void {
+  refresh(): Observable<string> {
+    if (!this.refreshInProgress$) {
+      this.refreshInProgress$ = this.http
+        .post<AuthResponse>(`${this.apiUrl}/refresh`, {}, { withCredentials: true })
+        .pipe(
+          tap(res => this.setSession(res)),
+          map(res => res.token),
+          finalize(() => (this.refreshInProgress$ = undefined)),
+          shareReplay(1)
+        );
+    }
+    return this.refreshInProgress$;
+  }
+
+  private decodeToken(token: string): TokenPayload {
     const base64 = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-    const payload = JSON.parse(atob(base64));
+    return JSON.parse(atob(base64)) as TokenPayload;
+  }
+
+  private scheduleRefresh(payload: TokenPayload): void {
     const msLeft = payload.exp * 1000 - Date.now();
-    clearTimeout(this.expiryTimer);
-    this.expiryTimer = setTimeout(() => this.logout(), msLeft);
+    const refreshIn = Math.max(msLeft - 30_000, 0);
+
+    clearTimeout(this.refreshTimer);
+    this.refreshTimer = setTimeout(() => {
+      this.refresh().subscribe({ error: () => this.logout() });
+    }, refreshIn);
+  }
+
+  private setSession(res: AuthResponse): void {
+    this._token.set(res.token);
+    const payload = this.decodeToken(res.token);
+    this._currentUser.set({
+      _id: payload.sub,
+      name: payload.name,
+      email: payload.email
+    });
+    this.scheduleRefresh(payload);
+  }
+
+  private clearSession(): void {
+    clearTimeout(this.refreshTimer);
+    this._token.set(null);
+    this._currentUser.set(null);
   }
 }
